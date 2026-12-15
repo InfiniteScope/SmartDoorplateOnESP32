@@ -7,37 +7,16 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-//天气服务
-// const WEATHER_API_KEY = '8dff6d16dd2f4bfe9c31cfbb4a85812c';
-// const CITY = '101270101'; //成都
-
+// 天气服务；未配置时保留本地默认显示。
+const OPENWEATHER_API_KEY = process.env.OPENWEATHER_API_KEY?.trim();
 let cachedWeather = { temp: 20, text: '晴' };
 
-// async function updateWeather() {
-//   try {
-//     const resp = await axios.get('https://devapi.qweather.com/v7/weather/now', {
-//       params: {
-//         location: CITY,
-//         key: WEATHER_API_KEY
-//       }
-//     });
-//     const now = resp.data.now;
-//     cachedWeather = {
-//       temp: now.temp,
-//       text: now.text,
-//       humidity: now.humidity
-//     };
-//     console.log('天气更新成功:', cachedWeather);
-//   } catch (err) {
-//     console.error('天气获取失败:', err.message);
-//   }
-// }
 async function updateWeather() {
   try {
     const resp = await axios.get('https://api.openweathermap.org/data/2.5/weather', {
       params: {
         q: 'Chengdu',
-        appid: 'YOUR_OPENWEATHER_API_KEY',  // 请替换为你自己的 OpenWeatherMap API Key
+        appid: OPENWEATHER_API_KEY,
         units: 'metric'
       }
     });
@@ -49,14 +28,16 @@ async function updateWeather() {
     };
     console.log('天气更新成功:', cachedWeather);
   } catch (err) {
-    console.error('天气获取失败:', err.message);
+    console.error('天气获取失败，HTTP 状态:', err.response?.status ?? '无');
   }
 }
 
-//首次启动时获取一次天气
-updateWeather();
-//每30分钟更新一次
-setInterval(updateWeather, 30 * 60 * 1000);
+if (OPENWEATHER_API_KEY) {
+  updateWeather();
+  setInterval(updateWeather, 30 * 60 * 1000);
+} else {
+  console.warn('未设置 OPENWEATHER_API_KEY，实时天气已停用');
+}
 
 
 // 获取天气

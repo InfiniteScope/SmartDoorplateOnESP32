@@ -38,11 +38,11 @@ SmartDoorplate_ESP32/
 ```bash
 cd server
 npm install
-# 编辑 server.js，将 YOUR_OPENWEATHER_API_KEY 替换为真实 API Key
+# 在启动服务的环境中设置 OPENWEATHER_API_KEY（不写入源码）
 node server.js
 ```
 
-服务启动在 `http://localhost:3000`
+服务启动在 `http://localhost:3000`。未配置 `OPENWEATHER_API_KEY` 时，留言和访客接口仍可使用，天气显示默认数据。
 
 ### 2. 前端看板
 
